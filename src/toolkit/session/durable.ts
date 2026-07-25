@@ -37,6 +37,8 @@ export interface DOStub {
 }
 export interface WorkerEnv {
   BOT_TOKEN: string;
+  /** Optional owner chat restriction for private single-owner bots. */
+  ADMIN_CHAT_ID?: string;
   WEBHOOK_SECRET?: string;
   CHAT_DO: DONamespace;
   DB?: unknown; // D1 binding (app data); see AGENTS.md
