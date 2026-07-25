@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Upload combo",
+    "steps": [
+      {
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Initiate combo file upload"
+            }
+          }
+        ],
+        "send": {
+          "callback": "upload:start"
+        }
+      }
+    ]
+  }
+]
