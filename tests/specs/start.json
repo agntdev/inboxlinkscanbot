@@ -7,7 +7,15 @@
         "expect": [
           {
             "method": "sendMessage",
-            "payload": { "text": "👋 Welcome! Tap a button below to get started." }
+            "payload": {
+              "text": "مرحباً. اختر الإجراء الذي تريد البدء به.",
+              "reply_markup": {
+                "inline_keyboard": [
+                  [{ "text": "رفع ملف", "callback_data": "upload:start" }],
+                  [{ "text": "❓ Help", "callback_data": "menu:help" }]
+                ]
+              }
+            }
           }
         ]
       }

@@ -1,19 +1,47 @@
 [
   {
-    "name": "Upload combo",
+    "name": "Upload action answers and does not accept credentials",
     "steps": [
       {
         "expect": [
           {
             "method": "sendMessage",
             "payload": {
-              "text": "Initiate combo file upload"
+              "text": "لا أستطيع فحص بيانات تسجيل الدخول أو الاحتفاظ بها. لا ترسل ملفاً يحتوي على عناوين بريد وكلمات مرور."
             }
           }
         ],
         "send": {
           "callback": "upload:start"
         }
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 2,
+            "message": {
+              "message_id": 2,
+              "date": 0,
+              "chat": { "id": 1, "type": "private", "first_name": "Test" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "document": {
+                "file_id": "test-file",
+                "file_unique_id": "test-file-unique",
+                "file_size": 12,
+                "file_name": "combo.txt",
+                "mime_type": "text/plain"
+              }
+            }
+          }
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "لم تتم معالجة الملف حفاظاً على أمان بيانات تسجيل الدخول."
+            }
+          }
+        ]
       }
     ]
   }

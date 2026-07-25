@@ -6,7 +6,8 @@ import type { StorageAdapter } from "grammy";
 // bot grows. Durable domain data must NOT live here — use the toolkit's
 // persistent storage (see AGENTS.md).
 export interface Session {
-  // example: step?: "awaiting_amount";
+  /** Ephemeral upload prompt state. Uploaded credentials are never retained. */
+  uploadStep?: "awaiting_file";
 }
 
 export type Ctx = BotContext<Session>;
@@ -48,12 +49,20 @@ export async function buildBot(token: string, opts: BuildBotOptions = {}) {
     storage: opts.storage,
     telemetryEnv: opts.telemetryEnv,
     telemetryReporterOptions: opts.telemetryReporterOptions,
+    onError: (error) => {
+      // Keep operational detail in logs, but never expose stack traces or API
+      // errors in Telegram. A failed update must not make the owner think the
+      // bot has gone silent.
+      console.error("[account-checker] handler error:", error);
+      const ctx = (error as { ctx?: { reply?: (text: string) => Promise<unknown> } }).ctx;
+      void ctx?.reply?.("تعذر إكمال الطلب الآن. حاول مرة أخرى بعد قليل.").catch(() => {});
+    },
   });
 
   const handlers = opts.handlers ?? (await loadHandlersFromDisk());
   for (const h of handlers) bot.use(h);
 
-  bot.on("message", (ctx) => ctx.reply("Sorry, I didn't understand that. Try /help."));
+  bot.on("message", (ctx) => ctx.reply("لم أفهم الرسالة. ابدأ من /start."));
 
   return bot;
 }
@@ -84,10 +93,16 @@ async function loadHandlersFromDisk(): Promise<Composer<Ctx>[] > {
   }
   const out: Composer<Ctx>[] = [];
   for (const file of files.sort()) {
-    const mod = (await import(new URL(file, dir).href)) as { default?: Composer<Ctx> };
+    const mod = (await import(new URL(file, dir).href)) as {
+      default?: Composer<Ctx>;
+      registerMenu?: () => void;
+    };
     if (!mod.default) {
       throw new Error(`handler ${file} must default-export a grammY Composer`);
     }
+    // Handlers can expose an idempotent registration hook for menu state. This
+    // matters when a fresh test bot is built after the test-only menu reset.
+    mod.registerMenu?.();
     out.push(mod.default);
   }
   return out;
